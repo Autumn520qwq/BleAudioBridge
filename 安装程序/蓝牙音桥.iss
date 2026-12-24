@@ -3,7 +3,7 @@
 ; 语言包：同目录 ChineseSimplified.isl（官方简体中文）
 
 #define MyAppName "蓝牙音桥"
-#define MyAppVersion "1.0.0"
+#define MyAppVersion "1.0.1"
 #define MyAppPublisher "异域楠秋"
 #define MyAppExeName "蓝牙音桥.exe"
 #define MyAppURL "https://space.bilibili.com/525320018"

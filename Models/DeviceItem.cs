@@ -10,7 +10,7 @@ public sealed class DeviceItem : INotifyPropertyChanged
     private bool _isBusy;
     private bool _hasVolumeSession;
     private bool _isMuted;
-    private double _volume = 150;
+    private double _volume = 100;
     private string _statusText = "未连接";
 
     public DeviceItem(string id, string name, bool isDemo = false)
@@ -104,12 +104,12 @@ public sealed class DeviceItem : INotifyPropertyChanged
         get => _volume;
         set
         {
-            var clamped = Math.Clamp(value, 1, 150);
+            var clamped = Math.Clamp(value, 1, 100);
             if (Set(ref _volume, clamped)) OnPropertyChanged(nameof(VolumeText));
         }
     }
 
-    public string VolumeText => $"{Math.Round(Volume):0}";
+    public string VolumeText => $"{Math.Round(Volume):0}%";
 
     public bool IsMuted
     {

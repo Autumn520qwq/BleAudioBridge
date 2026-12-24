@@ -37,7 +37,7 @@
                                        Margin="0,3,0,0"/>
                         </StackPanel>
                     </Border>
-                    <TextBlock Text="版本 1.0.0" FontSize="11" Foreground="{DynamicResource TextTertiary}" Margin="4,10,0,0"/>
+                    <TextBlock Text="版本 1.0.1" FontSize="11" Foreground="{DynamicResource TextTertiary}" Margin="4,10,0,0"/>
                 </StackPanel>
 
                 <StackPanel>
@@ -268,7 +268,7 @@
                                                           Checked="Mute_Changed" Unchecked="Mute_Changed"
                                                           Tag="{Binding}" ToolTip="静音 / 取消静音" Margin="0,0,8,0"/>
                                             <Slider Grid.Column="1" Style="{StaticResource ModernSlider}"
-                                                    Minimum="1" Maximum="150"
+                                                    Minimum="1" Maximum="100"
                                                     Value="{Binding Volume, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                                     IsMoveToPointEnabled="True"
                                                     Tag="{Binding}" ValueChanged="Volume_Changed"
@@ -276,7 +276,7 @@
                                                     PreviewMouseLeftButtonUp="VolumeSlider_MouseUp"
                                                     LostMouseCapture="VolumeSlider_LostMouseCapture"
                                                     VerticalAlignment="Center"/>
-                                            <TextBlock Grid.Column="2" Text="{Binding VolumeText}" Width="44"
+                                            <TextBlock Grid.Column="2" Text="{Binding VolumeText}" Width="48"
                                                        TextAlignment="Right" FontSize="12"
                                                        Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center"/>
                                         </Grid>
@@ -383,7 +383,7 @@
                         </Grid>
                     </Border>
 
-                    <TextBlock Text="蓝牙音桥 1.0.0 · 基于 Windows 的 AudioPlaybackConnection（A2DP Sink）· 不写驱动，不装服务"
+                    <TextBlock Text="蓝牙音桥 1.0.1 · 基于 Windows 的 AudioPlaybackConnection（A2DP Sink）· 不写驱动，不装服务"
                                FontSize="11.5" Foreground="{DynamicResource TextTertiary}" Margin="0,22,0,0" TextWrapping="Wrap"/>
                 </StackPanel>
             </ScrollViewer>
@@ -438,7 +438,7 @@
                                     <TextBlock Text="多设备蓝牙音频接收，每台设备独立调节音量" FontSize="12"
                                                Foreground="{DynamicResource TextSecondary}" Margin="0,3,0,0"/>
                                 </StackPanel>
-                                <TextBlock Text="版本 1.0.0" FontSize="12" Foreground="{DynamicResource TextTertiary}"
+                                <TextBlock Text="版本 1.0.1" FontSize="12" Foreground="{DynamicResource TextTertiary}"
                                            HorizontalAlignment="Right" VerticalAlignment="Center"/>
                             </Grid>
                             <Border Height="1" Background="{DynamicResource Divider}"/>
@@ -460,6 +460,18 @@
                                 </StackPanel>
                                 <Button Style="{StaticResource ModernButton}" Content="打开日志目录"
                                         HorizontalAlignment="Right" VerticalAlignment="Center" Click="OpenLog_Click"
+                                        Margin="12,0,0,0"/>
+                            </Grid>
+                            <Border Height="1" Background="{DynamicResource Divider}"/>
+                            <Grid Margin="0,12">
+                                <StackPanel>
+                                    <TextBlock Text="检查更新" FontSize="13.5"/>
+                                    <TextBlock Text="手动查询 GitHub Releases 上的最新版本（仅点击时联网）" FontSize="12"
+                                               Foreground="{DynamicResource TextSecondary}"
+                                               Margin="0,3,0,0" TextWrapping="Wrap"/>
+                                </StackPanel>
+                                <Button x:Name="CheckUpdateButton" Style="{StaticResource ModernButton}" Content="检查更新"
+                                        HorizontalAlignment="Right" VerticalAlignment="Center" Click="CheckUpdate_Click"
                                         Margin="12,0,0,0"/>
                             </Grid>
                         </StackPanel>

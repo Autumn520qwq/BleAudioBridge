@@ -23,11 +23,14 @@ namespace BleAudioBridge;
 
 public partial class MainWindow : Window
 {
-    /// <summary>滑块量程 1~150；150 对应系统音量 100%（WASAPI 上限）。</summary>
-    private const double MaxVolume = 150.0;
+    /// <summary>滑块量程 1~100，直接对应百分比；100 对应系统音量 100%（WASAPI 上限）。</summary>
+    private const double MaxVolume = 100.0;
 
     /// <summary>作者 B 站主页默认地址；也支持用 %APPDATA%\蓝牙音桥\bilibili.txt 覆盖，无需重编译。</summary>
     private const string DefaultBilibiliUrl = "https://space.bilibili.com/525320018";
+
+    /// <summary>检查更新用的 GitHub 仓库（owner/repo）；支持用 %APPDATA%\蓝牙音桥\update-repo.txt 覆盖。</summary>
+    private const string DefaultUpdateRepo = "Autumn520qwq/BleAudioBridge";
 
     private readonly AppSettings _settings;
     private readonly bool _restricted;
@@ -53,6 +56,7 @@ public partial class MainWindow : Window
     private bool _syncingVolume;
     private bool _syncingMute;
     private string? _fatalNotice;
+    private bool _checkingUpdate;
 
     public MainWindow(AppSettings settings, bool demo, bool startHidden, string? screenshotPath = null, string? startPage = null)
     {
@@ -203,7 +207,7 @@ public partial class MainWindow : Window
             IsConnected = true,
             StatusText = "已连接",
             HasVolumeSession = true,
-            Volume = 108,
+            Volume = 72,
         });
         _devices.Add(new DeviceItem("demo-tablet", "平板电脑（演示）", isDemo: true)
         {
@@ -213,7 +217,7 @@ public partial class MainWindow : Window
         _devices.Add(new DeviceItem("demo-laptop", "另一台电脑（演示）", isDemo: true)
         {
             StatusText = "未连接",
-            Volume = 150,
+            Volume = 100,
         });
         UpdateSummary();
         UpdateEmptyState();
@@ -440,6 +444,99 @@ public partial class MainWindow : Window
         }
         try { Clipboard.SetText(url); } catch { /* 剪贴板不可用时忽略 */ }
         ShowNotice($"暂时打不开浏览器，已复制链接 {url}，粘贴到浏览器即可。", isError: false);
+    }
+
+    // ==================== 检查更新 ====================
+
+    private static string CurrentVersion
+    {
+        get
+        {
+            var v = System.Reflection.Assembly.GetEntryAssembly()?.GetName().Version;
+            return v is null ? "1.0.1" : $"{v.Major}.{v.Minor}.{Math.Max(v.Build, 0)}";
+        }
+    }
+
+    /// <summary>读取 GitHub 仓库（owner/repo），可用 update-repo.txt 覆盖，无需重编译。</summary>
+    private string GetUpdateRepo()
+    {
+        foreach (var path in new[]
+        {
+            Path.Combine(AppPaths.DataDir, "update-repo.txt"),
+            Path.Combine(AppContext.BaseDirectory, "update-repo.txt"),
+        })
+        {
+            if (!File.Exists(path)) continue;
+            try
+            {
+                var text = File.ReadAllText(path).Trim();
+                var parts = text.Split('/');
+                if (parts.Length == 2 &&
+                    parts.All(p => p.Length > 0 && p.All(c => char.IsLetterOrDigit(c) || c is '-' or '_' or '.')))
+                    return text;
+                AppLog.Write($"update-repo.txt 格式无效（应为 owner/repo）：{path}");
+            }
+            catch (Exception ex) { AppLog.Write($"读取 {path} 失败：{ex.Message}"); }
+        }
+        return DefaultUpdateRepo;
+    }
+
+    private async void CheckUpdate_Click(object sender, RoutedEventArgs e)
+    {
+        if (_checkingUpdate) return;
+        _checkingUpdate = true;
+        CheckUpdateButton.IsEnabled = false;
+        CheckUpdateButton.Content = "检查中…";
+        try
+        {
+            var repo = GetUpdateRepo();
+            using var http = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(8) };
+            http.DefaultRequestHeaders.UserAgent.ParseAdd("BleAudioBridge/" + CurrentVersion);
+            http.DefaultRequestHeaders.Accept.ParseAdd("application/vnd.github+json");
+            var json = await http.GetStringAsync($"https://api.github.com/repos/{repo}/releases/latest");
+
+            using var doc = System.Text.Json.JsonDocument.Parse(json);
+            var root = doc.RootElement;
+            var tag = root.TryGetProperty("tag_name", out var t) ? t.GetString() ?? string.Empty : string.Empty;
+            var page = root.TryGetProperty("html_url", out var u) ? u.GetString() ?? string.Empty : $"https://github.com/{repo}/releases";
+            var title = root.TryGetProperty("name", out var n) ? n.GetString() ?? tag : tag;
+
+            var hasNew = Version.TryParse(tag.TrimStart('v', 'V'), out var latest) &&
+                         Version.TryParse(CurrentVersion, out var current) && latest > current;
+            AppLog.Write($"检查更新：当前={CurrentVersion} 最新={tag} 仓库={repo} 有新版本={hasNew}");
+
+            if (!hasNew)
+            {
+                MessageBox.Show($"当前已是最新版本（{CurrentVersion}）。", "检查更新",
+                    MessageBoxButton.OK, MessageBoxImage.Information);
+                return;
+            }
+
+            var label = string.IsNullOrWhiteSpace(title) || title == tag ? tag : $"{tag}（{title}）";
+            var answer = MessageBox.Show(
+                $"发现新版本 {label}\n当前版本 {CurrentVersion}。\n\n是否打开发布页下载？",
+                "检查更新", MessageBoxButton.YesNo, MessageBoxImage.Information);
+            if (answer != System.Windows.MessageBoxResult.Yes) return;
+
+            try { Process.Start(new ProcessStartInfo(page) { UseShellExecute = true }); }
+            catch (Exception ex)
+            {
+                AppLog.Write($"打开发布页失败：{ex.Message}");
+                try { Clipboard.SetText(page); } catch { }
+                ShowNotice($"暂时打不开浏览器，已复制链接 {page}，粘贴到浏览器即可。", isError: false);
+            }
+        }
+        catch (Exception ex)
+        {
+            AppLog.Write($"检查更新失败：{ex.GetType().Name}: {ex.Message}");
+            ShowNotice($"检查更新失败：{ex.Message}（仅在点击时联网，不影响正常使用）", isError: true);
+        }
+        finally
+        {
+            _checkingUpdate = false;
+            CheckUpdateButton.IsEnabled = true;
+            CheckUpdateButton.Content = "检查更新";
+        }
     }
 
     // ==================== 蓝牙服务事件 ====================

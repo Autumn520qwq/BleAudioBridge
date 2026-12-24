@@ -19,7 +19,7 @@
     <!-- 离线依赖：Windows SDK 投影包放在工程内 nuget 目录 -->
     <RestoreSources>$(MSBuildThisFileDirectory)nuget</RestoreSources>
     <NuGetAudit>false</NuGetAudit>
-    <Version>1.0.0</Version>
+    <Version>1.0.1</Version>
     <Product>蓝牙音桥</Product>
     <AssemblyTitle>蓝牙音桥</AssemblyTitle>
     <Description>让手机平板连上电脑蓝牙后，把声音传到电脑所接的耳机音箱，支持多设备独立调音</Description>
