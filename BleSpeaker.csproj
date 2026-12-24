@@ -1,0 +1,38 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net9.0-windows10.0.19041.0</TargetFramework>
+    <SupportedOSPlatformVersion>10.0.19041.0</SupportedOSPlatformVersion>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>BleAudioBridge</RootNamespace>
+    <AssemblyName>蓝牙音桥</AssemblyName>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
+    <WindowsSdkPackageVersion>10.0.26100.86</WindowsSdkPackageVersion>
+    <!-- 只保留简体中文卫星资源，避免发布包带上 12 个用不到的语种目录 -->
+    <SatelliteResourceLanguages>zh-Hans</SatelliteResourceLanguages>
+    <!-- 离线依赖：Windows SDK 投影包放在工程内 nuget 目录 -->
+    <RestoreSources>$(MSBuildThisFileDirectory)nuget</RestoreSources>
+    <NuGetAudit>false</NuGetAudit>
+    <Version>1.0.0</Version>
+    <Product>蓝牙音桥</Product>
+    <AssemblyTitle>蓝牙音桥</AssemblyTitle>
+    <Description>让手机平板连上电脑蓝牙后，把声音传到电脑所接的耳机音箱，支持多设备独立调音</Description>
+    <NoWarn>$(NoWarn);WFO0003;CA1416;CS8600;CS8602;CS8604</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\app.ico" />
+    <Resource Include="Assets\logo.png" />
+    <Resource Include="Assets\avatar.png" />
+    <Compile Remove="nuget\**" />
+    <None Remove="nuget\**" />
+    <Page Remove="nuget\**" />
+  </ItemGroup>
+
+</Project>

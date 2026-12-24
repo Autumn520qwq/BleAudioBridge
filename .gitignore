@@ -1,0 +1,23 @@
+# 构建输出
+bin/
+obj/
+发布/
+
+# 离线 NuGet 包（体积约 105MB，不入库；联网构建会自动还原）
+nuget/
+
+# 分发产物（安装包与分发包发布到 GitHub Releases）
+/*.zip
+/*.exe
+
+# 运行数据
+logs/
+settings.json
+
+# IDE / 编辑器
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+.DS_Store
